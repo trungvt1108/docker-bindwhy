@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docker-bindwhy"
+dynamic=["version"]
+readme="README.md"
+license-files=["LICENSE"]
+description = "Diagnose Docker bind mount permission errors on Linux"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name="BindWhy contributors"}]
+classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Programming Language :: Python :: 3.14"]
+
+[project.urls]
+Repository = "https://github.com/trungvt1108/docker-bindwhy"
+Documentation = "https://github.com/trungvt1108/docker-bindwhy/blob/main/docs/architecture.md"
+Issues = "https://github.com/trungvt1108/docker-bindwhy/issues"
+
+[tool.setuptools.dynamic]
+version={attr="bindwhy.__version__"}
+
+[project.optional-dependencies]
+dev = ["pytest>=8","pytest-cov","hypothesis>=6","ruff","mypy","build","twine"]
+
+[project.scripts]
+bindwhy = "bindwhy.cli:main"
+docker-bindwhy = "bindwhy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath=["tests"]
+markers = ["integration: local Linux and Docker fixtures"]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+platform="linux"

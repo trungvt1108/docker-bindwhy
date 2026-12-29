@@ -1,0 +1,107 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch, workflow_call]
+permissions:
+  contents: read
+jobs:
+  quality:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy src
+      - run: python scripts/verify_docs.py
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10','3.11','3.12','3.13','3.14']
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest tests/unit -ra --cov=bindwhy --cov-report=term-missing
+  package:
+    needs: [quality,unit]
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine uv pipx
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: |
+          python scripts/check_dist.py > SHA256SUMS
+          (cd dist && sha256sum --strict -c ../SHA256SUMS)
+      - run: python scripts/smoke.py
+      - run: |
+          pipx install "$PWD"/dist/*.whl
+          "$HOME/.local/bin/bindwhy" --version
+          uvx --isolated --from "$PWD"/dist/*.whl docker-bindwhy --version
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: checked-distributions
+          if-no-files-found: error
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            SHA256SUMS
+  native:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: checked-distributions
+          path: verified
+      - name: Validate checksums and install the release wheel
+        run: |
+          (cd verified && sha256sum --strict -c SHA256SUMS)
+          python scripts/check_dist.py verified | cmp - verified/SHA256SUMS
+          sudo apt-get update
+          sudo apt-get install -y acl e2fsprogs util-linux
+          python -m venv /tmp/bindwhy-verified
+          /tmp/bindwhy-verified/bin/python -m pip install pytest pytest-cov hypothesis
+          /tmp/bindwhy-verified/bin/python -m pip install --no-deps --no-index "$PWD"/verified/*.whl
+      - name: Native gate on the pinned artifact
+        run: |
+          sudo env BINDWHY_TMP=/var/tmp bash scripts/native.sh /tmp/bindwhy-verified/bin/python "$PWD"/verified/*.whl
+          sudo bash -c '/tmp/bindwhy-verified/bin/python scripts/evidence.py local_verification/runs/* verified/*.whl'
+          (cd verified && sha256sum --strict -c SHA256SUMS)
+      - name: Export the scalar allowlist
+        if: always()
+        run: |
+          mkdir sanitized
+          sudo python3 scripts/redact.py local_verification/runs sanitized
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: native-evidence
+          path: sanitized/
+          retention-days: 10
+          if-no-files-found: error

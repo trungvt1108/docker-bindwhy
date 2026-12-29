@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a reproducible CLI failure.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove passwords, tokens, .env files, full docker inspect output, private registry credentials, sensitive directory names and production data. Use private reporting for security issues.
+  - type: input
+    id: field0
+    attributes:
+      label: "BindWhy version"
+    validations:
+      required: true
+  - type: input
+    id: field1
+    attributes:
+      label: "Linux distribution"
+    validations:
+      required: true
+  - type: input
+    id: field2
+    attributes:
+      label: "Kernel version"
+    validations:
+      required: true
+  - type: input
+    id: field3
+    attributes:
+      label: "Docker Engine version"
+    validations:
+      required: true
+  - type: input
+    id: field4
+    attributes:
+      label: "Rootless and user namespace state"
+    validations:
+      required: true
+  - type: input
+    id: field5
+    attributes:
+      label: "Filesystem type and mount flags"
+    validations:
+      required: true
+  - type: input
+    id: field6
+    attributes:
+      label: "Operation"
+    validations:
+      required: true
+  - type: textarea
+    id: field7
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: field8
+    attributes:
+      label: "Actual behavior and errno"
+    validations:
+      required: true
+  - type: textarea
+    id: field9
+    attributes:
+      label: "Sanitized CLI output"
+    validations:
+      required: true
+  - type: textarea
+    id: field10
+    attributes:
+      label: "Minimal reproduction with disposable data"
+    validations:
+      required: true

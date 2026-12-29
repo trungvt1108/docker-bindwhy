@@ -1,0 +1,55 @@
+name: Feature request
+description: Describe a use case for bind permission analysis.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove passwords, tokens, .env files, full docker inspect output, private registry credentials, sensitive directory names and production data. Use private reporting for security issues.
+  - type: input
+    id: field0
+    attributes:
+      label: "Operation or workflow"
+    validations:
+      required: true
+  - type: input
+    id: field1
+    attributes:
+      label: "Current limitation"
+    validations:
+      required: true
+  - type: input
+    id: field2
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: input
+    id: field3
+    attributes:
+      label: "Minimal Docker example"
+    validations:
+      required: true
+  - type: input
+    id: field4
+    attributes:
+      label: "Linux environment"
+    validations:
+      required: true
+  - type: input
+    id: field5
+    attributes:
+      label: "Required evidence"
+    validations:
+      required: true
+  - type: input
+    id: field6
+    attributes:
+      label: "Permission boundary"
+    validations:
+      required: true
+  - type: textarea
+    id: field7
+    attributes:
+      label: "How could a maintainer verify this?"
+    validations:
+      required: true

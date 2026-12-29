@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security contact
+    url: https://github.com/trungvt1108/docker-bindwhy/security/policy
+    about: Follow the reporting process for sensitive information and vulnerabilities.
