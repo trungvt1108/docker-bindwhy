@@ -6,9 +6,26 @@ Find the first permission check that stops a container from using a Linux bind m
 
 ![UID 33 fails to reach a mode 0777 uploads directory because its parent blocks traversal](docs/assets/demo.gif)
 
-## Installation from source
+## Installation
 
-Use a reviewed checkout on the Linux Docker host. This is a pre-release build.
+Use Python 3.10+ on the native Linux Docker host.
+
+```sh
+pipx install docker-bindwhy
+bindwhy nextcloud /data/uploads --write
+```
+
+Or run it with uv.
+
+```sh
+uvx docker-bindwhy nextcloud /data/uploads --write
+```
+
+Version 0.1.0 is available on [PyPI](https://pypi.org/project/docker-bindwhy/) and [GitHub Releases](https://github.com/trungvt1108/docker-bindwhy/releases/tag/v0.1.0).
+
+### Installation from source
+
+Use a reviewed checkout on the Linux Docker host.
 
 ```sh
 python3 -m venv .venv
